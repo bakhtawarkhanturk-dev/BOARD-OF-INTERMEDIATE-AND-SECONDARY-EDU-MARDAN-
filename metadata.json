@@ -1,0 +1,6 @@
+{
+  "name": "BISE Mardan",
+  "description": "Official BISE Mardan (Board of Intermediate & Secondary Education, Mardan) portal app with official website access, online services, notifications, and board information.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
