@@ -12,7 +12,7 @@ const classes = [
 const services = [
   { icon: '📚', title: 'Past Papers', desc: 'Five years examination papers' },
   { icon: '📖', title: 'Syllabus', desc: 'Class-wise updated syllabus' },
-  { icon: '📝', title: 'MCQs Tests', desc: 'Practice and online tests' },
+  { icon: '📝', title: 'Past MCQs', desc: 'Previous board paper MCQs' }
   { icon: '📕', title: 'PDF Books', desc: 'Download educational books' },
   { icon: '📊', title: 'Results', desc: 'Check examination results' },
   { icon: '📅', title: 'Date Sheets', desc: 'Examination schedules' },
@@ -62,7 +62,7 @@ export default function App() {
       );
     } else if (title === 'Date Sheets' || title === 'Notifications') {
       openBoard();
-    } else if (title === 'MCQs Tests') {
+    } else if (title === 'Past MCQs') {
       setPage('MCQs');
     } else if (title === 'About Board') {
       setPage('Introduction');
@@ -243,20 +243,18 @@ export default function App() {
 
         {page === 'MCQs' && (
           <section className="panel">
-            <h2>📝 MCQs Practice & Online Tests</h2>
-            <p>Select a class to begin.</p>
+            <h2>📝 Past MCQs</h2>
+            <p>Select a class to explore Part-I MCQs from previous board papers.</p>
 
             {renderClassOptions()}
 
             {testStarted && (
               <div className="notice">
                 <h3>{selected}</h3>
-                MCQs test content will be loaded
-                from the cloud library.
+                Subject-wise Part-I MCQs from previous board papers for {selected} will be added here.
 
                 <p>
-                  Please select a subject when
-                  questions are uploaded.
+                  Questions have not been uploaded yet.
                 </p>
               </div>
             )}
