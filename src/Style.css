@@ -5,10 +5,6 @@
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: Arial, sans-serif;
   background: #f2f5fb;
@@ -28,29 +24,31 @@ body {
 .header {
   background: #102b5c;
   color: white;
-  padding: 20px 18px;
+  padding: 22px 18px;
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
+/* ORIGINAL BISE MARDAN LOGO */
 .logo {
-  width: 65px;
-  height: 65px;
-  border: 2px solid #e8c66a;
-  border-radius: 50%;
-  overflow: hidden;
-  background: white;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+  width: 90px;
+  height: 90px;
+  flex: 0 0 90px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
 }
 
 .logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 3px;
+  display: block;
 }
 
 .header h1 {
@@ -67,11 +65,10 @@ body {
 /* WELCOME SECTION */
 .welcome {
   margin: 18px;
-  padding: 30px 20px;
+  padding: 28px 20px;
   border-radius: 18px;
   background: linear-gradient(135deg, #153b79, #2874bd);
   color: white;
-  box-shadow: 0 6px 18px rgba(16, 43, 92, 0.15);
 }
 
 .welcome-tag {
@@ -92,7 +89,7 @@ body {
   color: #e3edff;
 }
 
-/* SERVICES */
+/* MAIN CONTENT */
 .content {
   padding: 4px 18px 25px;
   flex: 1;
@@ -104,6 +101,7 @@ body {
   color: #102b5c;
 }
 
+/* SERVICE GRID */
 .service-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -111,7 +109,7 @@ body {
 }
 
 .service-card {
-  min-height: 110px;
+  min-height: 105px;
   border: 1px solid #e1e8f3;
   border-radius: 14px;
   background: #ffffff;
@@ -132,11 +130,11 @@ body {
 
 .service-card:active {
   background: #edf4ff;
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .service-icon {
-  font-size: 29px;
+  font-size: 27px;
 }
 
 /* FOOTER */
@@ -144,7 +142,7 @@ footer {
   background: #102b5c;
   color: #dce7fb;
   text-align: center;
-  padding: 18px;
+  padding: 17px;
   font-size: 13px;
 }
 
@@ -160,6 +158,12 @@ footer strong {
 
   .welcome h2 {
     font-size: 21px;
+  }
+
+  .logo {
+    width: 75px;
+    height: 75px;
+    flex-basis: 75px;
   }
 
   .header h1 {
