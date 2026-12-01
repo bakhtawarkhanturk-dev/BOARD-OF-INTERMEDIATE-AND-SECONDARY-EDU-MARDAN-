@@ -5,6 +5,10 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f2f5fb;
@@ -20,25 +24,33 @@ body {
   flex-direction: column;
 }
 
+/* HEADER */
 .header {
   background: #102b5c;
   color: white;
-  padding: 22px 18px;
+  padding: 20px 18px;
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
 .logo {
-  width: 58px;
-  height: 58px;
+  width: 65px;
+  height: 65px;
   border: 2px solid #e8c66a;
   border-radius: 50%;
+  overflow: hidden;
+  background: white;
   display: grid;
   place-items: center;
-  color: #f5d77e;
-  font-weight: bold;
-  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
 }
 
 .header h1 {
@@ -52,12 +64,14 @@ body {
   margin-top: 5px;
 }
 
+/* WELCOME SECTION */
 .welcome {
   margin: 18px;
-  padding: 28px 20px;
+  padding: 30px 20px;
   border-radius: 18px;
   background: linear-gradient(135deg, #153b79, #2874bd);
   color: white;
+  box-shadow: 0 6px 18px rgba(16, 43, 92, 0.15);
 }
 
 .welcome-tag {
@@ -78,6 +92,7 @@ body {
   color: #e3edff;
 }
 
+/* SERVICES */
 .content {
   padding: 4px 18px 25px;
   flex: 1;
@@ -96,7 +111,7 @@ body {
 }
 
 .service-card {
-  min-height: 105px;
+  min-height: 110px;
   border: 1px solid #e1e8f3;
   border-radius: 14px;
   background: #ffffff;
@@ -112,22 +127,24 @@ body {
   text-align: center;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(16, 43, 92, 0.06);
+  transition: 0.2s ease;
 }
 
 .service-card:active {
   background: #edf4ff;
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .service-icon {
-  font-size: 27px;
+  font-size: 29px;
 }
 
+/* FOOTER */
 footer {
   background: #102b5c;
   color: #dce7fb;
   text-align: center;
-  padding: 17px;
+  padding: 18px;
   font-size: 13px;
 }
 
@@ -135,6 +152,7 @@ footer strong {
   color: #f5d77e;
 }
 
+/* MOBILE RESPONSIVE */
 @media (max-width: 350px) {
   .service-grid {
     grid-template-columns: 1fr;
@@ -142,5 +160,9 @@ footer strong {
 
   .welcome h2 {
     font-size: 21px;
+  }
+
+  .header h1 {
+    font-size: 18px;
   }
 }
