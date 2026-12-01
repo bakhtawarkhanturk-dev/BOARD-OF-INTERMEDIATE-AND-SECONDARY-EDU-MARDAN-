@@ -19,12 +19,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install Dependencies
         run: npm install
 
-      - name: Build Web App
+      - name: Build React Application
         run: npm run build
 
       - name: Setup Java
@@ -36,19 +35,22 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Capacitor Android
+        run: npm install @capacitor/android@^7.4.3
+
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Sync Capacitor
+      - name: Sync Android Project
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BISE-Mardan-APK
