@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { portalLinks } from '../services/portalLinks';
 
 const sections = [
   { icon: '📄', title: 'Five Years Past Papers' },
@@ -19,14 +18,23 @@ const sections = [
   { icon: 'ℹ️', title: 'About BISE Mardan' }
 ];
 
+const links: Record<string, string> = {
+  'Results': 'https://web.bisemdn.edu.pk/',
+  'Roll Number Slips': 'https://web.bisemdn.edu.pk/',
+  'Student Registration': 'https://web.bisemdn.edu.pk/',
+  'Date Sheets': 'https://web.bisemdn.edu.pk/',
+  'Notifications': 'https://web.bisemdn.edu.pk/',
+  'Downloads': 'https://web.bisemdn.edu.pk/',
+  'About BISE Mardan': 'https://web.bisemdn.edu.pk/'
+};
+
 export default function App() {
   const openSection = (title: string) => {
-    const url = portalLinks[title];
-
+    const url = links[title];
     if (url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     } else {
-      alert(title + ' section will be available after content setup.');
+      alert(title + ' section will be available soon.');
     }
   };
 
