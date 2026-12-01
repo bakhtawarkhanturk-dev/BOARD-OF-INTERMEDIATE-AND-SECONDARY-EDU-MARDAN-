@@ -119,8 +119,8 @@ service cloud.firestore {
     }
 
     match /study_materials/{materialId} {
-      allow get: if isSignedIn() && isValidId(materialId) && (existing().published == true || isAdmin());
-      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow get: if isValidId(materialId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
 
       allow create: if isAdmin() &&
         isValidId(materialId) &&
@@ -140,6 +140,37 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly(['section', 'className', 'subject', 'examYear', 'title', 'fileName', 'pdfUrl', 'localFileName', 'fileSizeLabel', 'published', 'updatedAt']);
 
       allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+
+    match /past_mcqs/{mcqId} {
+      allow get: if isValidId(mcqId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(mcqId) &&
+        incoming().keys().hasAll(['className', 'subject', 'question', 'options', 'correctAnswer', 'published', 'uploadedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['className', 'subject', 'examYear', 'question', 'options', 'correctAnswer', 'explanation', 'published', 'uploadedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().className in ['9th', '10th', '11th', '12th'] &&
+        incoming().subject is string && incoming().subject.size() >= 1 && incoming().subject.size() <= 80 &&
+        incoming().question is string && incoming().question.size() >= 5 && incoming().question.size() <= 1000 &&
+        incoming().options is list && incoming().options.size() >= 2 && incoming().options.size() <= 6 &&
+        incoming().correctAnswer is string && incoming().correctAnswer.size() >= 1 && incoming().correctAnswer.size() <= 300 &&
+        incoming().published is bool &&
+        incoming().uploadedByUid == request.auth.uid &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        isValidId(mcqId) &&
+        incoming().className in ['9th', '10th', '11th', '12th'] &&
+        incoming().subject is string &&
+        incoming().question is string &&
+        incoming().options is list &&
+        incoming().correctAnswer is string &&
+        incoming().published is bool &&
+        incoming().uploadedByUid == existing().uploadedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(mcqId);
     }
 
     match /announcements/{announcementId} {
