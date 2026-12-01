@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { portalLinks } from '../services/portalLinks';
 
 const sections = [
   { icon: '📄', title: 'Five Years Past Papers' },
@@ -19,6 +20,16 @@ const sections = [
 ];
 
 export default function App() {
+  const openSection = (title: string) => {
+    const url = portalLinks[title];
+
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      alert(title + ' section will be available after content setup.');
+    }
+  };
+
   return (
     <div className="app">
       <header className="header">
@@ -39,7 +50,11 @@ export default function App() {
         <h2>Explore Services</h2>
         <div className="service-grid">
           {sections.map((item) => (
-            <button className="service-card" key={item.title}>
+            <button
+              className="service-card"
+              key={item.title}
+              onClick={() => openSection(item.title)}
+            >
               <span className="service-icon">{item.icon}</span>
               <span>{item.title}</span>
             </button>
