@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
 import './App.css';
-import logo from './assets/logo.png';
+
+const logo = '/logo.png';
 
 const classes = ['9th Class', '10th Class', '11th Class', '12th Class'];
 
@@ -24,14 +25,6 @@ export default function App() {
   const [page, setPage] = useState('Home');
   const [selectedClass, setSelectedClass] = useState('9th Class');
 
-  const choose = (title: string) => {
-    setPage(title);
-  };
-
-  const goHome = () => {
-    setPage('Home');
-  };
-
   return (
     <div className="app-container">
 
@@ -42,7 +35,9 @@ export default function App() {
           <h1>WELCOME TO</h1>
           <h2>BISE MARDAN</h2>
 
-          <p>Board of Intermediate and Secondary Education Mardan</p>
+          <p>
+            Board of Intermediate and Secondary Education Mardan
+          </p>
 
           <button
             className="get-started-btn"
@@ -71,7 +66,9 @@ export default function App() {
               <>
                 <div className="hero-card">
                   <h2>Welcome Students!</h2>
-                  <p>Access educational resources and board services.</p>
+                  <p>
+                    Your Educational Portal for BISE Mardan
+                  </p>
                 </div>
 
                 <h3 className="section-title">Educational Services</h3>
@@ -81,7 +78,7 @@ export default function App() {
                     <button
                       className="service-card"
                       key={service}
-                      onClick={() => choose(service)}
+                      onClick={() => setPage(service)}
                     >
                       <span className="service-icon">✦</span>
                       <span>{service}</span>
@@ -95,6 +92,7 @@ export default function App() {
               <section className="content-panel">
                 <h2>Past Papers</h2>
                 <p>Select your class</p>
+
                 {classes.map((item) => (
                   <button
                     className="class-button"
@@ -104,14 +102,17 @@ export default function App() {
                     {item}
                   </button>
                 ))}
+
                 <h3>{selectedClass} Past Papers</h3>
-                <p>Past papers will be added class-wise and year-wise.</p>
+                <p>Class-wise and subject-wise past papers will be added here.</p>
+                <p>Five years of papers can be organized here.</p>
               </section>
             )}
 
             {page === 'Syllabus' && (
               <section className="content-panel">
                 <h2>Class Wise Syllabus</h2>
+
                 {classes.map((item) => (
                   <button
                     className="class-button"
@@ -121,13 +122,16 @@ export default function App() {
                     {item}
                   </button>
                 ))}
-                <p>Selected: {selectedClass}</p>
+
+                <h3>{selectedClass} Syllabus</h3>
+                <p>Subject-wise syllabus will be available here.</p>
               </section>
             )}
 
             {page === 'MCQs Practice' && (
               <section className="content-panel">
                 <h2>Online MCQs Practice</h2>
+
                 {classes.map((item) => (
                   <button
                     className="class-button"
@@ -137,8 +141,9 @@ export default function App() {
                     {item}
                   </button>
                 ))}
-                <p>Selected: {selectedClass}</p>
-                <p>Online subject-wise MCQ tests will be available here.</p>
+
+                <h3>{selectedClass} MCQs</h3>
+                <p>Online subject-wise tests will be added here.</p>
               </section>
             )}
 
@@ -148,28 +153,53 @@ export default function App() {
               page !== 'MCQs Practice' && (
                 <section className="content-panel">
                   <h2>{page}</h2>
-                  <p>
-                    BISE Mardan {page} information and services.
-                  </p>
+                  <p>BISE Mardan {page} Services</p>
+
                   <a
                     className="official-link"
                     href="https://web.bisemdn.edu.pk/student"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Open BISE Mardan Student Corner
+                    Open Official Student Corner
                   </a>
                 </section>
               )}
 
+            {page !== 'Home' && (
+              <button
+                className="class-button"
+                onClick={() => setPage('Home')}
+              >
+                ← Back to Home
+              </button>
+            )}
+
           </main>
 
           <nav className="bottom-nav">
-            <button onClick={goHome}>⌂<span>Home</span></button>
-            <button onClick={() => choose('Past Papers')}>▤<span>Papers</span></button>
-            <button className="mcq-nav" onClick={() => choose('MCQs Practice')}>✦<span>MCQs</span></button>
-            <button onClick={() => choose('Syllabus')}>▣<span>Syllabus</span></button>
-            <button onClick={() => choose('Results')}>◉<span>Results</span></button>
+            <button onClick={() => setPage('Home')}>
+              ⌂<span>Home</span>
+            </button>
+
+            <button onClick={() => setPage('Past Papers')}>
+              ▤<span>Papers</span>
+            </button>
+
+            <button
+              className="mcq-nav"
+              onClick={() => setPage('MCQs Practice')}
+            >
+              ✦<span>MCQs</span>
+            </button>
+
+            <button onClick={() => setPage('Syllabus')}>
+              ▣<span>Syllabus</span>
+            </button>
+
+            <button onClick={() => setPage('Results')}>
+              ◉<span>Results</span>
+            </button>
           </nav>
 
           <footer className="app-footer">
