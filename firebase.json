@@ -1,7 +1,7 @@
 {
   "firestore": [
     {
-      "database": "ai-studio-android-bisemard-4c0c196b-7646-41f7-af5e-b099bee242c3",
+      "database": "(default)",
       "rules": "firestore.rules"
     }
   ],
