@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from './firebase';
+import { collection, getDocs, query, where, addDoc, serverTimestamp } from 'firebase/firestore';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, User } from 'firebase/auth';
+import { auth, db } from './firebase';
 import './App.css';
 
 const classes = ['9th Class', '10th Class', '11th Class', '12th Class'];
@@ -37,6 +38,21 @@ export default function App() {
   const [records, setRecords] = useState<CloudRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [adminEmail, setAdminEmail] = useState('khanbakhtawar508@gmail.com');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminError, setAdminError] = useState('');
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [mcqClass, setMcqClass] = useState('9th');
+  const [mcqSubject, setMcqSubject] = useState('');
+  const [mcqYear, setMcqYear] = useState('');
+  const [mcqQuestion, setMcqQuestion] = useState('');
+  const [mcqOptions, setMcqOptions] = useState(['', '', '', '']);
+  const [correctIndex, setCorrectIndex] = useState('0');
+  const [mcqExplanation, setMcqExplanation] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
+
+  useEffect(() => onAuthStateChanged(auth, user => setAdminUser(user)), []);
 
   const openBoard = () => window.open(boardUrl, '_blank', 'noopener,noreferrer');
   const chooseService = (title: string) => {
@@ -96,6 +112,62 @@ export default function App() {
     return () => { active = false; };
   }, [page, selected]);
 
+  const handleAdminLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAdminBusy(true);
+    setAdminError('');
+    try {
+      await signInWithEmailAndPassword(auth, adminEmail.trim(), adminPassword);
+      setAdminPassword('');
+    } catch (error: any) {
+      setAdminError(error?.message || 'Login nahi ho saka. Email aur password check karein.');
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
+  const handleAddMcq = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaveMessage('');
+    setAdminError('');
+    const cleanOptions = mcqOptions.map(option => option.trim());
+    if (!adminUser) {
+      setAdminError('Pehle Admin Login karein.');
+      return;
+    }
+    if (!mcqSubject.trim() || mcqQuestion.trim().length < 5 || cleanOptions.some(option => !option)) {
+      setAdminError('Subject, question aur tamam 4 options fill karein.');
+      return;
+    }
+    setAdminBusy(true);
+    try {
+      await addDoc(collection(db, 'past_mcqs'), {
+        className: mcqClass,
+        subject: mcqSubject.trim(),
+        ...(mcqYear.trim() ? { examYear: mcqYear.trim() } : {}),
+        question: mcqQuestion.trim(),
+        options: cleanOptions,
+        correctAnswer: cleanOptions[Number(correctIndex)],
+        ...(mcqExplanation.trim() ? { explanation: mcqExplanation.trim() } : {}),
+        published: true,
+        uploadedByUid: adminUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      setSaveMessage('MCQ cloud mein save aur publish ho gaya!');
+      setMcqSubject('');
+      setMcqYear('');
+      setMcqQuestion('');
+      setMcqOptions(['', '', '', '']);
+      setCorrectIndex('0');
+      setMcqExplanation('');
+    } catch (error: any) {
+      setAdminError(error?.message || 'MCQ save nahi hua. Firestore rules check karein.');
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
   const renderClassOptions = () => (
     <div className="class-grid">
       {classes.map(c => (
@@ -147,6 +219,7 @@ export default function App() {
               <h2>Welcome, Students!</h2>
               <p>Your learning journey starts here.</p>
               <button onClick={openBoard} className="website-btn">Official Website ↗</button>
+              <button onClick={() => { setPage('Admin'); setAdminError(''); }} style={{ marginLeft: 9, marginTop: 8, padding: '12px 18px', border: '1px solid #ffffff80', borderRadius: 25, background: '#ffffff20', color: '#fff', fontWeight: 700 }}>🔐 Admin Login</button>
             </section>
             <h2 className="section-heading">Explore Services</h2>
             <div className="service-grid">
@@ -158,6 +231,46 @@ export default function App() {
               ))}
             </div>
           </>
+        )}
+
+        {page === 'Admin' && (
+          <section className="panel">
+            <button className="primary-btn" onClick={() => setPage('Home')}>← Back to Home</button>
+            <h2 style={{ marginTop: 18 }}>🔐 BISE Mardan Admin Panel</h2>
+            {!adminUser ? (
+              <form onSubmit={handleAdminLogin} style={{ display: 'grid', gap: 12 }}>
+                <p>Admin email aur password se login karein.</p>
+                <input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} placeholder="Admin email" required style={fieldStyle} />
+                <input type="password" value={adminPassword} onChange={e => setAdminPassword(e.target.value)} placeholder="Admin password" required style={fieldStyle} />
+                <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Logging in...' : 'Login'}</button>
+              </form>
+            ) : (
+              <>
+                <p>Logged in: {adminUser.email}</p>
+                <form onSubmit={handleAddMcq} style={{ display: 'grid', gap: 12 }}>
+                  <h3 style={{ color: '#08783f' }}>➕ Add Past MCQ</h3>
+                  <select value={mcqClass} onChange={e => setMcqClass(e.target.value)} style={fieldStyle}>
+                    <option value="9th">9th Class</option><option value="10th">10th Class</option><option value="11th">11th Class</option><option value="12th">12th Class</option>
+                  </select>
+                  <input value={mcqSubject} onChange={e => setMcqSubject(e.target.value)} placeholder="Subject (e.g. Biology)" required style={fieldStyle} />
+                  <input value={mcqYear} onChange={e => setMcqYear(e.target.value)} placeholder="Exam year (optional, e.g. 2025)" style={fieldStyle} />
+                  <textarea value={mcqQuestion} onChange={e => setMcqQuestion(e.target.value)} placeholder="Write MCQ question" required rows={3} style={fieldStyle} />
+                  {mcqOptions.map((option, index) => (
+                    <input key={index} value={option} onChange={e => setMcqOptions(old => old.map((item, i) => i === index ? e.target.value : item))} placeholder={'Option ' + String.fromCharCode(65 + index)} required style={fieldStyle} />
+                  ))}
+                  <label style={{ fontWeight: 700, color: '#175936' }}>Correct answer</label>
+                  <select value={correctIndex} onChange={e => setCorrectIndex(e.target.value)} style={fieldStyle}>
+                    {mcqOptions.map((option, index) => <option value={String(index)} key={index}>{String.fromCharCode(65 + index)} — {option || 'Option ' + String.fromCharCode(65 + index)}</option>)}
+                  </select>
+                  <textarea value={mcqExplanation} onChange={e => setMcqExplanation(e.target.value)} placeholder="Explanation (optional)" rows={2} style={fieldStyle} />
+                  <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish MCQ'}</button>
+                </form>
+                {saveMessage && <p className="notice">{saveMessage}</p>}
+                <button onClick={() => signOut(auth)} className="primary-btn" style={{ marginTop: 16 }}>Logout</button>
+              </>
+            )}
+            {adminError && <p className="notice" style={{ color: '#a32626' }}>{adminError}</p>}
+          </section>
         )}
 
         {page === 'Introduction' && (
@@ -228,3 +341,13 @@ export default function App() {
     </div>
   );
 }
+
+const fieldStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '13px 14px',
+  border: '1px solid #cfe2d4',
+  borderRadius: 10,
+  background: '#fbfefc',
+  color: '#173d29',
+  fontSize: 15
+};
