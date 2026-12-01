@@ -41,7 +41,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="logo">BISE</div>
+        <div className="logo">
+  <img src="/bisemardan-logo.png" alt="BISE Mardan Logo" />
+</div>
         <div>
           <h1>BISE MARDAN</h1>
           <p>Education & Examination Portal</p>
