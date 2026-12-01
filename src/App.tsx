@@ -12,7 +12,7 @@ const classes = [
 const services = [
   { icon: '📚', title: 'Past Papers', desc: 'Five years examination papers' },
   { icon: '📖', title: 'Syllabus', desc: 'Class-wise updated syllabus' },
-  { icon: '📝', title: 'Past MCQs', desc: 'Previous board paper MCQs' }
+  { icon: '📝', title: 'Past MCQs', desc: 'Previous board paper MCQs' },
   { icon: '📕', title: 'PDF Books', desc: 'Download educational books' },
   { icon: '📊', title: 'Results', desc: 'Check examination results' },
   { icon: '📅', title: 'Date Sheets', desc: 'Examination schedules' },
