@@ -5,143 +5,449 @@
       "description": "Authorized BISE Mardan portal administrator record.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "description": "Firebase Auth UID of the administrator" },
-        "email": { "type": "string", "description": "Verified administrator email address" },
-        "role": { "type": "string", "enum": ["ADMIN"] },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email address"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "ADMIN"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
       },
-      "required": ["uid", "email", "role", "createdAt"]
+      "required": [
+        "uid",
+        "email",
+        "role",
+        "createdAt"
+      ]
     },
     "StudyMaterialDoc": {
       "title": "StudyMaterialDoc",
       "description": "Academic PDF or study resource (Past Paper, Syllabus, PDF Book, Ethics Book, E-Book, Date Sheet).",
       "type": "object",
       "properties": {
-        "section": { "type": "string", "enum": ["PAST_PAPER", "SYLLABUS", "PDF_BOOK", "ETHICS_BOOK", "EBOOK", "DATE_SHEET"] },
-        "className": { "type": "string", "enum": ["9th", "10th", "11th", "12th"] },
-        "subject": { "type": "string" },
-        "examYear": { "type": "string" },
-        "title": { "type": "string" },
-        "fileName": { "type": "string" },
-        "pdfUrl": { "type": "string" },
-        "localFileName": { "type": "string" },
-        "fileSizeLabel": { "type": "string" },
-        "published": { "type": "boolean" },
-        "uploadedByUid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "section": {
+          "type": "string",
+          "enum": [
+            "PAST_PAPER",
+            "SYLLABUS",
+            "PDF_BOOK",
+            "ETHICS_BOOK",
+            "EBOOK",
+            "DATE_SHEET"
+          ]
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "9th",
+            "10th",
+            "11th",
+            "12th"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "examYear": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "pdfUrl": {
+          "type": "string"
+        },
+        "localFileName": {
+          "type": "string"
+        },
+        "fileSizeLabel": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "uploadedByUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["section", "className", "subject", "examYear", "title", "fileName", "pdfUrl", "localFileName", "fileSizeLabel", "published", "uploadedByUid", "createdAt", "updatedAt"]
+      "required": [
+        "section",
+        "className",
+        "subject",
+        "examYear",
+        "title",
+        "fileName",
+        "pdfUrl",
+        "localFileName",
+        "fileSizeLabel",
+        "published",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "AnnouncementDoc": {
       "title": "AnnouncementDoc",
       "description": "Board notification, official link, or student guide managed by admin.",
       "type": "object",
       "properties": {
-        "kind": { "type": "string", "enum": ["NOTIFICATION", "OFFICIAL_LINK", "STUDENT_GUIDE"] },
-        "category": { "type": "string" },
-        "title": { "type": "string" },
-        "summary": { "type": "string" },
-        "targetUrl": { "type": "string" },
-        "published": { "type": "boolean" },
-        "urgent": { "type": "boolean" },
-        "uploadedByUid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "kind": {
+          "type": "string",
+          "enum": [
+            "NOTIFICATION",
+            "OFFICIAL_LINK",
+            "STUDENT_GUIDE"
+          ]
+        },
+        "category": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "targetUrl": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "urgent": {
+          "type": "boolean"
+        },
+        "uploadedByUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["kind", "category", "title", "summary", "targetUrl", "published", "urgent", "uploadedByUid", "createdAt", "updatedAt"]
+      "required": [
+        "kind",
+        "category",
+        "title",
+        "summary",
+        "targetUrl",
+        "published",
+        "urgent",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "TutorialDoc": {
       "title": "TutorialDoc",
       "description": "Categorized YouTube tutorial link added by administrator.",
       "type": "object",
       "properties": {
-        "category": { "type": "string" },
-        "title": { "type": "string" },
-        "youtubeUrl": { "type": "string" },
-        "videoId": { "type": "string" },
-        "durationLabel": { "type": "string" },
-        "published": { "type": "boolean" },
-        "uploadedByUid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "category": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "youtubeUrl": {
+          "type": "string"
+        },
+        "videoId": {
+          "type": "string"
+        },
+        "durationLabel": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "uploadedByUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["category", "title", "youtubeUrl", "videoId", "durationLabel", "published", "uploadedByUid", "createdAt", "updatedAt"]
+      "required": [
+        "category",
+        "title",
+        "youtubeUrl",
+        "videoId",
+        "durationLabel",
+        "published",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "AcademicConfigDoc": {
       "title": "AcademicConfigDoc",
       "description": "Dynamic academic years, classes, and subjects managed by administrator.",
       "type": "object",
       "properties": {
-        "configType": { "type": "string", "enum": ["YEAR", "CLASS", "SUBJECT"] },
-        "name": { "type": "string" },
-        "className": { "type": "string" },
-        "published": { "type": "boolean" },
-        "uploadedByUid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "configType": {
+          "type": "string",
+          "enum": [
+            "YEAR",
+            "CLASS",
+            "SUBJECT"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "className": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "uploadedByUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["configType", "name", "className", "published", "uploadedByUid", "createdAt", "updatedAt"]
+      "required": [
+        "configType",
+        "name",
+        "className",
+        "published",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "BookmarkDoc": {
       "title": "BookmarkDoc",
       "description": "User-saved study material bookmark.",
       "type": "object",
       "properties": {
-        "materialId": { "type": "string" },
-        "title": { "type": "string" },
-        "section": { "type": "string" },
-        "className": { "type": "string" },
-        "pdfUrl": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "materialId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "className": {
+          "type": "string"
+        },
+        "pdfUrl": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["materialId", "title", "section", "className", "pdfUrl", "createdAt"]
+      "required": [
+        "materialId",
+        "title",
+        "section",
+        "className",
+        "pdfUrl",
+        "createdAt"
+      ]
     },
     "BackupRecordDoc": {
       "title": "BackupRecordDoc",
       "description": "User-scoped backup and recovery audit history entry.",
       "type": "object",
       "properties": {
-        "fileName": { "type": "string" },
-        "totalDocuments": { "type": "integer" },
-        "pastPapersCount": { "type": "integer" },
-        "booksCount": { "type": "integer" },
-        "syllabusCount": { "type": "integer" },
-        "status": { "type": "string", "enum": ["SUCCESS", "RESTORED", "EXPORTED"] },
-        "sizeBytes": { "type": "integer" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "fileName": {
+          "type": "string"
+        },
+        "totalDocuments": {
+          "type": "integer"
+        },
+        "pastPapersCount": {
+          "type": "integer"
+        },
+        "booksCount": {
+          "type": "integer"
+        },
+        "syllabusCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "SUCCESS",
+            "RESTORED",
+            "EXPORTED"
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["fileName", "totalDocuments", "pastPapersCount", "booksCount", "syllabusCount", "status", "sizeBytes", "createdAt"]
+      "required": [
+        "fileName",
+        "totalDocuments",
+        "pastPapersCount",
+        "booksCount",
+        "syllabusCount",
+        "status",
+        "sizeBytes",
+        "createdAt"
+      ]
+    },
+    "PastMCQDoc": {
+      "title": "PastMCQDoc",
+      "description": "Published multiple-choice question from a previous BISE Mardan board paper.",
+      "type": "object",
+      "properties": {
+        "className": {
+          "type": "string",
+          "enum": [
+            "9th",
+            "10th",
+            "11th",
+            "12th"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "examYear": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "uploadedByUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "className",
+        "subject",
+        "question",
+        "options",
+        "correctAnswer",
+        "published",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminRecord" },
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
       "description": "Authorized admin directory"
     },
     "/study_materials/{materialId}": {
-      "schema": { "$ref": "#/entities/StudyMaterialDoc" },
+      "schema": {
+        "$ref": "#/entities/StudyMaterialDoc"
+      },
       "description": "Published study materials, past papers, syllabus, PDF books, ethics books, e-books, and date sheets"
     },
     "/announcements/{announcementId}": {
-      "schema": { "$ref": "#/entities/AnnouncementDoc" },
+      "schema": {
+        "$ref": "#/entities/AnnouncementDoc"
+      },
       "description": "Official notifications, links, and student guides"
     },
     "/tutorials/{tutorialId}": {
-      "schema": { "$ref": "#/entities/TutorialDoc" },
+      "schema": {
+        "$ref": "#/entities/TutorialDoc"
+      },
       "description": "YouTube tutorial links by category"
     },
     "/academic_config/{configId}": {
-      "schema": { "$ref": "#/entities/AcademicConfigDoc" },
+      "schema": {
+        "$ref": "#/entities/AcademicConfigDoc"
+      },
       "description": "Academic years, classes, and subjects configuration"
     },
     "/users/{userId}/bookmarks/{bookmarkId}": {
-      "schema": { "$ref": "#/entities/BookmarkDoc" },
+      "schema": {
+        "$ref": "#/entities/BookmarkDoc"
+      },
       "description": "User-owned study material bookmarks"
     },
     "/users/{userId}/backups/{backupId}": {
-      "schema": { "$ref": "#/entities/BackupRecordDoc" },
+      "schema": {
+        "$ref": "#/entities/BackupRecordDoc"
+      },
       "description": "User-owned backup and recovery logs"
+    },
+    "/past_mcqs/{mcqId}": {
+      "schema": {
+        "$ref": "#/entities/PastMCQDoc"
+      },
+      "description": "Published class-wise past paper MCQs"
     }
   }
 }
