@@ -35,6 +35,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android SDK Packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
       - name: Install Capacitor Android
         run: npm install @capacitor/android@^7.4.3
 
@@ -44,14 +49,15 @@ jobs:
       - name: Sync Android Project
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BISE-Mardan-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
