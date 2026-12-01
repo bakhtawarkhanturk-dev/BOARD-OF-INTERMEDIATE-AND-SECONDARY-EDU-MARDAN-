@@ -2,211 +2,373 @@
 import React, { useState } from 'react';
 import './App.css';
 
-const logo = '/logo.png';
-
-const classes = ['9th Class', '10th Class', '11th Class', '12th Class'];
+const classes = [
+  '9th Class',
+  '10th Class',
+  '11th Class',
+  '12th Class'
+];
 
 const services = [
-  'Past Papers',
-  'Syllabus',
-  'MCQs Practice',
-  'Results',
-  'Date Sheets',
-  'Roll Number Slips',
-  'Model Papers',
-  'Online Books',
-  'Video Tutorials',
-  'Help & Contact',
-  'About BISE Mardan'
+  { icon: '📚', title: 'Past Papers', desc: 'Five years examination papers' },
+  { icon: '📖', title: 'Syllabus', desc: 'Class-wise updated syllabus' },
+  { icon: '📝', title: 'MCQs Tests', desc: 'Practice and online tests' },
+  { icon: '📕', title: 'PDF Books', desc: 'Download educational books' },
+  { icon: '📊', title: 'Results', desc: 'Check examination results' },
+  { icon: '📅', title: 'Date Sheets', desc: 'Examination schedules' },
+  { icon: '🎫', title: 'Roll Number Slips', desc: 'Student examination slips' },
+  { icon: '🌐', title: 'E-Books Library', desc: 'Digital learning library' },
+  { icon: '📢', title: 'Notifications', desc: 'Latest board announcements' },
+  { icon: '🎥', title: 'Video Tutorials', desc: 'Educational video lessons' },
+  { icon: '💡', title: 'Help Center', desc: 'Student support and guidance' },
+  { icon: 'ℹ️', title: 'About Board', desc: 'About BISE Mardan' }
 ];
+
+const boardUrl = 'https://web.bisemdn.edu.pk/';
+
+const officialLinks: Record<string, string> = {
+  'Results': 'https://result.bisemdn.edu.pk/',
+  'Roll Number Slips': 'https://rollno.bisemdn.edu.pk/'
+};
+
+function BoardLogo({ className }: { className: string }) {
+  const [logoSource, setLogoSource] = useState(
+    'https://web.bisemdn.edu.pk/favicon.ico'
+  );
+
+  return (
+    <img
+      src={logoSource}
+      alt="BISE Mardan Official Logo"
+      className={className}
+      onError={() => {
+        if (logoSource !== '/logo.png') {
+          setLogoSource('/logo.png');
+        }
+      }}
+    />
+  );
+}
 
 export default function App() {
   const [started, setStarted] = useState(false);
   const [page, setPage] = useState('Home');
-  const [selectedClass, setSelectedClass] = useState('9th Class');
+  const [selected, setSelected] = useState('');
+  const [testStarted, setTestStarted] = useState(false);
 
-  return (
-    <div className="app-container">
+  const openBoard = () => {
+    window.open(boardUrl, '_blank', 'noopener,noreferrer');
+  };
 
-      {!started ? (
-        <div className="welcome-screen">
-          <img src={logo} alt="BISE Mardan Logo" className="welcome-logo" />
+  const chooseService = (title: string) => {
+    setSelected('');
+    setTestStarted(false);
 
-          <h1>WELCOME TO</h1>
-          <h2>BISE MARDAN</h2>
+    if (officialLinks[title]) {
+      window.open(
+        officialLinks[title],
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } else if (title === 'Date Sheets' || title === 'Notifications') {
+      openBoard();
+    } else if (title === 'MCQs Tests') {
+      setPage('MCQs');
+    } else if (title === 'About Board') {
+      setPage('Introduction');
+    } else {
+      setPage(title);
+    }
+  };
 
-          <p>
-            Board of Intermediate and Secondary Education Mardan
+  const renderClassOptions = () => (
+    <div className="class-grid">
+      {classes.map(c => (
+        <button
+          className="class-card"
+          key={c}
+          onClick={() => {
+            setSelected(c);
+            if (page === 'MCQs') {
+              setTestStarted(true);
+            }
+          }}
+        >
+          <span>🎓</span>
+          <strong>{c}</strong>
+          <small>Explore {c}</small>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (!started) {
+    return (
+      <div className="intro-screen">
+        <div className="intro-content">
+
+          <BoardLogo className="intro-logo" />
+
+          <div className="intro-tag">
+            OFFICIAL EDUCATION PORTAL
+          </div>
+
+          <h1>BISE MARDAN</h1>
+          <h2>Welcome to BISE Mardan</h2>
+
+          <p>Your Complete Student Companion</p>
+
+          <p className="intro-description">
+            Access examination resources, past papers, syllabus,
+            MCQs and educational services in one place.
           </p>
 
           <button
-            className="get-started-btn"
+            className="get-started"
             onClick={() => setStarted(true)}
           >
-            GET STARTED
+            Get Started <span>→</span>
           </button>
 
-          <div className="powered">
-            Powered by Bakhtawar Khan
-          </div>
+          <small>Powered by Bakhtawar Khan</small>
         </div>
-      ) : (
-        <>
-          <header className="app-header">
-            <img src={logo} alt="BISE Mardan Logo" className="header-logo" />
-            <div>
-              <h2>BISE MARDAN</h2>
-              <p>Official Education Portal</p>
-            </div>
-          </header>
+      </div>
+    );
+  }
 
-          <main className="main-content">
+  return (
+    <div className="app">
 
-            {page === 'Home' && (
-              <>
-                <div className="hero-card">
-                  <h2>Welcome Students!</h2>
-                  <p>
-                    Your Educational Portal for BISE Mardan
-                  </p>
-                </div>
+      <header className="header">
+        <div className="header-logo">
+          <BoardLogo className="board-logo" />
+        </div>
 
-                <h3 className="section-title">Educational Services</h3>
+        <div>
+          <h1>BISE MARDAN</h1>
+          <p>Education & Examination Portal</p>
+        </div>
+      </header>
 
-                <div className="services-grid">
-                  {services.map((service) => (
-                    <button
-                      className="service-card"
-                      key={service}
-                      onClick={() => setPage(service)}
-                    >
-                      <span className="service-icon">✦</span>
-                      <span>{service}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
+      <main className="content">
 
-            {page === 'Past Papers' && (
-              <section className="content-panel">
-                <h2>Past Papers</h2>
-                <p>Select your class</p>
+        {page === 'Home' && (
+          <>
+            <section className="welcome">
+              <span className="welcome-tag">
+                STUDENT PORTAL
+              </span>
 
-                {classes.map((item) => (
-                  <button
-                    className="class-button"
-                    key={item}
-                    onClick={() => setSelectedClass(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
+              <h2>Welcome, Students!</h2>
+              <p>Your learning journey starts here.</p>
 
-                <h3>{selectedClass} Past Papers</h3>
-                <p>Class-wise and subject-wise past papers will be added here.</p>
-                <p>Five years of papers can be organized here.</p>
-              </section>
-            )}
-
-            {page === 'Syllabus' && (
-              <section className="content-panel">
-                <h2>Class Wise Syllabus</h2>
-
-                {classes.map((item) => (
-                  <button
-                    className="class-button"
-                    key={item}
-                    onClick={() => setSelectedClass(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
-
-                <h3>{selectedClass} Syllabus</h3>
-                <p>Subject-wise syllabus will be available here.</p>
-              </section>
-            )}
-
-            {page === 'MCQs Practice' && (
-              <section className="content-panel">
-                <h2>Online MCQs Practice</h2>
-
-                {classes.map((item) => (
-                  <button
-                    className="class-button"
-                    key={item}
-                    onClick={() => setSelectedClass(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
-
-                <h3>{selectedClass} MCQs</h3>
-                <p>Online subject-wise tests will be added here.</p>
-              </section>
-            )}
-
-            {page !== 'Home' &&
-              page !== 'Past Papers' &&
-              page !== 'Syllabus' &&
-              page !== 'MCQs Practice' && (
-                <section className="content-panel">
-                  <h2>{page}</h2>
-                  <p>BISE Mardan {page} Services</p>
-
-                  <a
-                    className="official-link"
-                    href="https://web.bisemdn.edu.pk/student"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open Official Student Corner
-                  </a>
-                </section>
-              )}
-
-            {page !== 'Home' && (
               <button
-                className="class-button"
-                onClick={() => setPage('Home')}
+                onClick={openBoard}
+                className="website-btn"
               >
-                ← Back to Home
+                Official Website ↗
               </button>
-            )}
+            </section>
 
-          </main>
+            <h2 className="section-heading">
+              Explore Services
+            </h2>
 
-          <nav className="bottom-nav">
-            <button onClick={() => setPage('Home')}>
-              ⌂<span>Home</span>
-            </button>
+            <div className="service-grid">
+              {services.map(item => (
+                <button
+                  className="service-card"
+                  key={item.title}
+                  onClick={() => chooseService(item.title)}
+                >
+                  <span className="service-icon">
+                    {item.icon}
+                  </span>
 
-            <button onClick={() => setPage('Past Papers')}>
-              ▤<span>Papers</span>
-            </button>
+                  <strong>{item.title}</strong>
+                  <small>{item.desc}</small>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {page === 'Introduction' && (
+          <section className="panel">
+            <BoardLogo className="board-logo" />
+
+            <h2>About BISE Mardan</h2>
+
+            <p>
+              Board of Intermediate and Secondary Education
+              Mardan provides examination and educational
+              services for students and institutions.
+            </p>
+
+            <p>
+              Explore board resources, examination information,
+              syllabus and learning materials through this portal.
+            </p>
 
             <button
-              className="mcq-nav"
-              onClick={() => setPage('MCQs Practice')}
+              className="primary-btn"
+              onClick={openBoard}
             >
-              ✦<span>MCQs</span>
+              Visit Official Website ↗
             </button>
+          </section>
+        )}
 
-            <button onClick={() => setPage('Syllabus')}>
-              ▣<span>Syllabus</span>
+        {page === 'Past Papers' && (
+          <section className="panel">
+            <h2>📚 Past Papers</h2>
+            <p>Select your class to explore five years of papers.</p>
+
+            {renderClassOptions()}
+
+            {selected.includes('Class') && (
+              <p className="notice">
+                {selected} papers will be available here
+                when uploaded to the cloud library.
+              </p>
+            )}
+          </section>
+        )}
+
+        {page === 'Syllabus' && (
+          <section className="panel">
+            <h2>📖 Class-wise Syllabus</h2>
+            <p>Select your class.</p>
+
+            {renderClassOptions()}
+
+            {selected.includes('Class') && (
+              <p className="notice">
+                {selected} syllabus will appear here
+                after cloud upload.
+              </p>
+            )}
+          </section>
+        )}
+
+        {page === 'MCQs' && (
+          <section className="panel">
+            <h2>📝 MCQs Practice & Online Tests</h2>
+            <p>Select a class to begin.</p>
+
+            {renderClassOptions()}
+
+            {testStarted && (
+              <div className="notice">
+                <h3>{selected}</h3>
+                MCQs test content will be loaded
+                from the cloud library.
+
+                <p>
+                  Please select a subject when
+                  questions are uploaded.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {page === 'PDF Books' && (
+          <section className="panel">
+            <h2>📕 PDF Books</h2>
+            {renderClassOptions()}
+            <p className="notice">
+              Books will appear here after upload.
+            </p>
+          </section>
+        )}
+
+        {page === 'E-Books Library' && (
+          <section className="panel">
+            <h2>🌐 E-Books Library</h2>
+            {renderClassOptions()}
+          </section>
+        )}
+
+        {page === 'Video Tutorials' && (
+          <section className="panel">
+            <h2>🎥 Video Tutorials</h2>
+            <p>Educational video resources will be added here.</p>
+          </section>
+        )}
+
+        {page === 'Help Center' && (
+          <section className="panel">
+            <h2>💡 Student Help Center</h2>
+
+            <p>
+              For official assistance, visit the
+              BISE Mardan website.
+            </p>
+
+            <button
+              className="primary-btn"
+              onClick={openBoard}
+            >
+              Open Board Website
             </button>
+          </section>
+        )}
 
-            <button onClick={() => setPage('Results')}>
-              ◉<span>Results</span>
+        {page === 'About Board' && (
+          <section className="panel">
+            <h2>ℹ️ About BISE Mardan</h2>
+
+            <p>
+              Board of Intermediate and Secondary Education Mardan.
+            </p>
+
+            <button
+              className="primary-btn"
+              onClick={openBoard}
+            >
+              Official Website
             </button>
-          </nav>
+          </section>
+        )}
 
-          <footer className="app-footer">
-            Powered by Bakhtawar Khan
-          </footer>
-        </>
-      )}
+      </main>
+
+      <footer>
+        <strong>BISE MARDAN</strong>
+        <p>Education • Excellence • Success</p>
+        <p>
+          Powered by <strong>Bakhtawar Khan</strong>
+        </p>
+      </footer>
+
+      <nav className="bottom-nav">
+        {[
+          { icon: '⌂', name: 'Home' },
+          { icon: '📚', name: 'Past Papers' },
+          { icon: '📝', name: 'MCQs' },
+          { icon: '📖', name: 'Syllabus' },
+          { icon: 'ℹ️', name: 'Introduction' }
+        ].map(item => (
+          <button
+            key={item.name}
+            className={page === item.name ? 'active' : ''}
+            onClick={() => {
+              setPage(item.name);
+              setSelected('');
+              setTestStarted(false);
+            }}
+          >
+            <span>{item.icon}</span>
+            <small>
+              {item.name === 'Past Papers'
+                ? 'Papers'
+                : item.name}
+            </small>
+          </button>
+        ))}
+      </nav>
+
     </div>
   );
 }
