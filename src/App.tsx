@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import './App.css';
-import logo from './assets/logo(1).png';
+import logo from './assets/logo.png';
 
 const classes = ['9th Class', '10th Class', '11th Class', '12th Class'];
 
