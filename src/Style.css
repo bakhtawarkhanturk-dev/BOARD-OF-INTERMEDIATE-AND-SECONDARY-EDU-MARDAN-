@@ -1,0 +1,146 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5fb;
+  color: #172554;
+}
+
+.app {
+  max-width: 600px;
+  min-height: 100vh;
+  margin: auto;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: #102b5c;
+  color: white;
+  padding: 22px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  width: 58px;
+  height: 58px;
+  border: 2px solid #e8c66a;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #f5d77e;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.header h1 {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.header p {
+  color: #d5e2ff;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.welcome {
+  margin: 18px;
+  padding: 28px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #153b79, #2874bd);
+  color: white;
+}
+
+.welcome-tag {
+  display: inline-block;
+  color: #ffe39a;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.welcome h2 {
+  font-size: 24px;
+  margin: 14px 0 8px;
+}
+
+.welcome p {
+  font-size: 14px;
+  color: #e3edff;
+}
+
+.content {
+  padding: 4px 18px 25px;
+  flex: 1;
+}
+
+.content h2 {
+  font-size: 19px;
+  margin: 10px 0 16px;
+  color: #102b5c;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.service-card {
+  min-height: 105px;
+  border: 1px solid #e1e8f3;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #183767;
+  padding: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(16, 43, 92, 0.06);
+}
+
+.service-card:active {
+  background: #edf4ff;
+  transform: scale(0.98);
+}
+
+.service-icon {
+  font-size: 27px;
+}
+
+footer {
+  background: #102b5c;
+  color: #dce7fb;
+  text-align: center;
+  padding: 17px;
+  font-size: 13px;
+}
+
+footer strong {
+  color: #f5d77e;
+}
+
+@media (max-width: 350px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h2 {
+    font-size: 21px;
+  }
+}
