@@ -32,24 +32,14 @@ const officialLinks: Record<string, string> = {
 };
 
 function BoardLogo({ className }: { className: string }) {
-  const [logoSource, setLogoSource] = useState(
-    'https://web.bisemdn.edu.pk/favicon.ico'
-  );
-
   return (
     <img
-      src={logoSource}
+      src="/logo.png"
       alt="BISE Mardan Official Logo"
       className={className}
-      onError={() => {
-        if (logoSource !== '/logo.png') {
-          setLogoSource('/logo.png');
-        }
-      }}
     />
   );
 }
-
 export default function App() {
   const [started, setStarted] = useState(false);
   const [page, setPage] = useState('Home');
