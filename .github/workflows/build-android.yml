@@ -24,7 +24,21 @@ jobs:
           node-version: 22
 
       - name: Install Dependencies
-        run: npm install
+        run: |
+          npm cache clean --force
+          for attempt in 1 2 3; do
+            echo "Dependency installation attempt $attempt of 3"
+            if npm install --no-audit --no-fund --prefer-online; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Install failed; retrying after clearing npm cache"
+              npm cache clean --force
+              sleep 10
+            fi
+          done
+          echo "npm install failed after 3 attempts"
+          exit 1
 
       - name: Build React Application
         run: npm run build
