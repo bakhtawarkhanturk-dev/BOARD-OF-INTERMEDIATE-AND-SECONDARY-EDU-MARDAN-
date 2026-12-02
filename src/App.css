@@ -190,48 +190,74 @@ button {
 }
 
 .service-card {
-  min-height: 135px;
-  padding: 15px 10px;
-  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(224,249,235,.88));
-  border: 1px solid rgba(103, 190, 137, .34);
-  border-radius: 20px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 145px;
+  padding: 16px 11px;
+  background: linear-gradient(135deg, #ffffff 0%, #eafff1 34%, #c9f4d9 72%, #f7fffa 100%);
+  border: 1px solid rgba(64, 174, 105, .48);
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  box-shadow: 0 7px 20px rgba(21, 117, 65, .10), inset 0 1px 0 rgba(255,255,255,.95), 0 0 15px rgba(112, 224, 158, .13);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 9px 22px rgba(17, 111, 57, .15), 0 0 20px rgba(91, 220, 139, .22), inset 0 2px 0 rgba(255,255,255,.98), inset 0 -3px 9px rgba(83, 190, 120, .12);
   transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 
+.service-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -55%;
+  left: -35%;
+  width: 170%;
+  height: 95%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,0));
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.service-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 17px;
+  pointer-events: none;
+}
+
 .service-card:hover {
-  background: linear-gradient(145deg, #ffffff, #dff8e9);
-  border-color: rgba(61, 170, 105, .55);
-  box-shadow: 0 10px 26px rgba(21, 117, 65, .16), 0 0 22px rgba(112, 224, 158, .25);
+  background: linear-gradient(135deg, #ffffff 0%, #e3ffed 38%, #baf0ce 100%);
+  border-color: rgba(35, 158, 86, .7);
+  box-shadow: 0 12px 28px rgba(17, 111, 57, .2), 0 0 26px rgba(91, 220, 139, .34), inset 0 2px 0 #fff;
 }
 
 .service-card:active,
 .class-card:active {
-  transform: scale(.97);
-  box-shadow: 0 4px 12px rgba(21, 117, 65, .12), 0 0 12px rgba(112, 224, 158, .22);
+  transform: translateY(2px) scale(.97);
+  box-shadow: 0 5px 12px rgba(17, 111, 57, .16), 0 0 18px rgba(91, 220, 139, .3);
 }
 
 .service-icon {
-  font-size: 29px;
-  margin-bottom: 9px;
+  font-size: 30px;
+  margin-bottom: 10px;
 }
 
 .service-card strong {
-  color: #175936;
+  color: #145b35;
   font-size: 14px;
+  font-weight: 800;
 }
 
 .service-card small {
-  color: #71877a;
+  color: #617d6b;
   font-size: 11px;
-  margin-top: 6px;
+  margin-top: 7px;
 }
 .panel {
   background: white;
