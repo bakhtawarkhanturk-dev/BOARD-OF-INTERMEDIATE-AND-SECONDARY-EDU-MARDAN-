@@ -134,8 +134,10 @@ export default function App() {
     try {
       await addDoc(collection(db, 'study_materials'), {
         section: materialSection, className: materialClass, title: materialTitle.trim(),
-        subject: materialSubject.trim(), ...(materialYear.trim() ? { examYear: materialYear.trim() } : {}),
-        pdfUrl: materialUrl.trim(), published: true, uploadedByUid: adminUser.uid,
+        subject: materialSubject.trim(), examYear: materialYear.trim() || 'General',
+        fileName: materialTitle.trim(), pdfUrl: materialUrl.trim(),
+        localFileName: '', fileSizeLabel: 'Google Drive link',
+        published: true, uploadedByUid: adminUser.uid,
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
       setSaveMessage('Book ka link cloud mein save aur publish ho gaya!');
