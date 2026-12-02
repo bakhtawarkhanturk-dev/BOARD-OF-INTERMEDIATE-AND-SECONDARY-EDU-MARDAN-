@@ -11,6 +11,7 @@ const services = [
   { icon: '📖', title: 'Syllabus', desc: 'Class-wise updated syllabus' },
   { icon: '📝', title: 'Past MCQs', desc: 'Previous board paper MCQs' },
   { icon: '📕', title: 'PDF Books', desc: 'Download educational books' },
+  { icon: '📗', title: 'Ethics Books', desc: 'Class-wise Ethics textbooks' },
   { icon: '📊', title: 'Results', desc: 'Check examination results' },
   { icon: '📅', title: 'Date Sheets', desc: 'Examination schedules' },
   { icon: '🎫', title: 'Roll Number Slips', desc: 'Student examination slips' },
@@ -45,6 +46,14 @@ export default function App() {
   const [adminBusy, setAdminBusy] = useState(false);
   const [mcqClass, setMcqClass] = useState('9th');
   const [mcqSubject, setMcqSubject] = useState('');
+  const [mcqChapter, setMcqChapter] = useState('');
+  const [studentSubject, setStudentSubject] = useState('');
+  const [studentChapter, setStudentChapter] = useState('');
+  const [materialSection, setMaterialSection] = useState('ETHICS_BOOK');
+  const [materialClass, setMaterialClass] = useState('9th');
+  const [materialTitle, setMaterialTitle] = useState('');
+  const [materialSubject, setMaterialSubject] = useState('');
+  const [materialUrl, setMaterialUrl] = useState('');
   const [mcqYear, setMcqYear] = useState('');
   const [mcqQuestion, setMcqQuestion] = useState('');
   const [mcqOptions, setMcqOptions] = useState(['', '', '', '']);
@@ -57,6 +66,8 @@ export default function App() {
   const openBoard = () => window.open(boardUrl, '_blank', 'noopener,noreferrer');
   const chooseService = (title: string) => {
     setSelected('');
+    setStudentSubject('');
+    setStudentChapter('');
     setRecords([]);
     setLoadError('');
     if (officialLinks[title]) {
@@ -83,6 +94,7 @@ export default function App() {
       'Past Papers': 'PAST_PAPER',
       Syllabus: 'SYLLABUS',
       'PDF Books': 'PDF_BOOK',
+      'Ethics Books': 'ETHICS_BOOK',
       'E-Books Library': 'EBOOK'
     };
     const section = sectionByPage[page];
@@ -144,6 +156,7 @@ export default function App() {
       await addDoc(collection(db, 'past_mcqs'), {
         className: mcqClass,
         subject: mcqSubject.trim(),
+        chapter: mcqChapter.trim(),
         ...(mcqYear.trim() ? { examYear: mcqYear.trim() } : {}),
         question: mcqQuestion.trim(),
         options: cleanOptions,
@@ -156,6 +169,7 @@ export default function App() {
       });
       setSaveMessage('MCQ cloud mein save aur publish ho gaya!');
       setMcqSubject('');
+      setMcqChapter('');
       setMcqYear('');
       setMcqQuestion('');
       setMcqOptions(['', '', '', '']);
@@ -166,6 +180,26 @@ export default function App() {
     } finally {
       setAdminBusy(false);
     }
+  };
+
+  const handleAddMaterial = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAdminError(''); setSaveMessage('');
+    if (!adminUser) { setAdminError('Pehle Admin Login karein.'); return; }
+    if (!materialTitle.trim() || !materialUrl.trim()) { setAdminError('Book title aur PDF URL lazmi fill karein.'); return; }
+    setAdminBusy(true);
+    try {
+      await addDoc(collection(db, 'study_materials'), {
+        section: materialSection, className: materialClass, title: materialTitle.trim(),
+        subject: materialSubject.trim() || (materialSection === 'ETHICS_BOOK' ? 'Ethics' : ''),
+        pdfUrl: materialUrl.trim(), published: true, uploadedByUid: adminUser.uid,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      setSaveMessage('Book ka link cloud mein save aur publish ho gaya!');
+      setMaterialTitle(''); setMaterialSubject(''); setMaterialUrl('');
+    } catch (error: any) {
+      setAdminError(error?.message || 'Book save nahi hui. Firestore rules check karein.');
+    } finally { setAdminBusy(false); }
   };
 
   const renderClassOptions = () => (
@@ -253,6 +287,7 @@ export default function App() {
                     <option value="9th">9th Class</option><option value="10th">10th Class</option><option value="11th">11th Class</option><option value="12th">12th Class</option>
                   </select>
                   <input value={mcqSubject} onChange={e => setMcqSubject(e.target.value)} placeholder="Subject (e.g. Biology)" required style={fieldStyle} />
+                  <input value={mcqChapter} onChange={e => setMcqChapter(e.target.value)} placeholder="Chapter (e.g. Chapter 1 - Introduction)" required style={fieldStyle} />
                   <input value={mcqYear} onChange={e => setMcqYear(e.target.value)} placeholder="Exam year (optional, e.g. 2025)" style={fieldStyle} />
                   <textarea value={mcqQuestion} onChange={e => setMcqQuestion(e.target.value)} placeholder="Write MCQ question" required rows={3} style={fieldStyle} />
                   {mcqOptions.map((option, index) => (
@@ -264,6 +299,19 @@ export default function App() {
                   </select>
                   <textarea value={mcqExplanation} onChange={e => setMcqExplanation(e.target.value)} placeholder="Explanation (optional)" rows={2} style={fieldStyle} />
                   <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish MCQ'}</button>
+                </form>
+                <form onSubmit={handleAddMaterial} style={{ display: 'grid', gap: 12, marginTop: 26, borderTop: '1px solid #d7e8dc', paddingTop: 20 }}>
+                  <h3 style={{ color: '#08783f' }}>📚 Add Study / Ethics Book</h3>
+                  <select value={materialSection} onChange={e => setMaterialSection(e.target.value)} style={fieldStyle}>
+                    <option value="ETHICS_BOOK">Ethics Book</option><option value="PDF_BOOK">PDF Book</option><option value="EBOOK">E-Book</option><option value="PAST_PAPER">Past Paper</option><option value="SYLLABUS">Syllabus</option>
+                  </select>
+                  <select value={materialClass} onChange={e => setMaterialClass(e.target.value)} style={fieldStyle}>
+                    <option value="9th">9th Class</option><option value="10th">10th Class</option><option value="11th">11th Class</option><option value="12th">12th Class</option>
+                  </select>
+                  <input value={materialTitle} onChange={e => setMaterialTitle(e.target.value)} placeholder="Book / file title" required style={fieldStyle} />
+                  <input value={materialSubject} onChange={e => setMaterialSubject(e.target.value)} placeholder="Subject (e.g. Ethics)" style={fieldStyle} />
+                  <input value={materialUrl} onChange={e => setMaterialUrl(e.target.value)} placeholder="PDF link (https://...)" type="url" required style={fieldStyle} />
+                  <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish Book'}</button>
                 </form>
                 {saveMessage && <p className="notice">{saveMessage}</p>}
                 <button onClick={() => signOut(auth)} className="primary-btn" style={{ marginTop: 16 }}>Logout</button>
@@ -283,16 +331,28 @@ export default function App() {
           </section>
         )}
 
-        {['Past Papers', 'Syllabus', 'PDF Books', 'E-Books Library', 'MCQs'].includes(page) && (
+        {['Past Papers', 'Syllabus', 'PDF Books', 'Ethics Books', 'E-Books Library', 'MCQs'].includes(page) && (
           <section className="panel">
-            <h2>{page === 'MCQs' ? '📝 Past MCQs' : page === 'Past Papers' ? '📚 Past Papers' : page === 'Syllabus' ? '📖 Class-wise Syllabus' : page === 'PDF Books' ? '📕 PDF Books' : '🌐 E-Books Library'}</h2>
-            <p>{page === 'MCQs' ? 'Select class to explore Part-I MCQs from previous board papers.' : 'Select your class to view available study material.'}</p>
+            <h2>{page === 'MCQs' ? '📝 Past MCQs' : page === 'Past Papers' ? '📚 Past Papers' : page === 'Syllabus' ? '📖 Class-wise Syllabus' : page === 'PDF Books' ? '📕 PDF Books' : page === 'Ethics Books' ? '📗 Ethics Books' : '🌐 E-Books Library'}</h2>
+            <p>{page === 'MCQs' ? 'Select class, subject and chapter to practise previous board MCQs.' : 'Select your class to view available study material.'}</p>
             {renderClassOptions()}
             {selected && (
               <div className="cloud-results">
                 <h3>{selected}</h3>
                 {renderCloudStatus()}
-                {page === 'MCQs' && records.map((item, index) => (
+                {page === 'MCQs' && (() => {
+                  const subjects = Array.from(new Set(records.map(item => item.subject || 'General')));
+                  const subjectRecords = studentSubject ? records.filter(item => (item.subject || 'General') === studentSubject) : [];
+                  const chapters = Array.from(new Set(subjectRecords.map(item => item.chapter || 'General')));
+                  const chapterRecords = studentChapter ? subjectRecords.filter(item => (item.chapter || 'General') === studentChapter) : [];
+                  return <div style={{ display: 'grid', gap: 12 }}>
+                    <select value={studentSubject} onChange={e => { setStudentSubject(e.target.value); setStudentChapter(''); }} style={fieldStyle}>
+                      <option value="">Select Subject</option>{subjects.map(subject => <option key={subject} value={subject}>{subject}</option>)}
+                    </select>
+                    {studentSubject && <select value={studentChapter} onChange={e => setStudentChapter(e.target.value)} style={fieldStyle}>
+                      <option value="">Select Chapter</option>{chapters.map(chapter => <option key={chapter} value={chapter}>{chapter}</option>)}
+                    </select>}
+                    {studentChapter && chapterRecords.map((item, index) => (
                   <article className="notice" key={item.id}>
                     <strong>{index + 1}. {item.subject || 'General'} {item.examYear ? '• ' + item.examYear : ''}</strong>
                     <p>{item.question}</p>
@@ -303,6 +363,8 @@ export default function App() {
                     {item.explanation && <p>Explanation: {item.explanation}</p>}
                   </article>
                 ))}
+                  </div>;
+                })()}
                 {page !== 'MCQs' && records.map(item => (
                   <article className="notice" key={item.id}>
                     <strong>{item.title || item.fileName}</strong>
