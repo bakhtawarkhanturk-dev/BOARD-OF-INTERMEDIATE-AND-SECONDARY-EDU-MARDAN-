@@ -147,8 +147,8 @@ export default function App() {
       setAdminError('Pehle Admin Login karein.');
       return;
     }
-    if (!mcqSubject.trim() || mcqQuestion.trim().length < 5 || cleanOptions.some(option => !option)) {
-      setAdminError('Subject, question aur tamam 4 options fill karein.');
+    if (!mcqSubject.trim() || !mcqChapter.trim() || mcqQuestion.trim().length < 5 || cleanOptions.some(option => !option)) {
+      setAdminError('Subject, chapter, question aur tamam 4 options fill karein.');
       return;
     }
     setAdminBusy(true);
