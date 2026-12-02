@@ -44,7 +44,7 @@ service cloud.firestore {
     }
 
     function isValidStudyMaterial(data) {
-      return data.section in ['PAST_PAPER', 'SYLLABUS', 'PDF_BOOK', 'ETHICS_BOOK', 'EBOOK', 'DATE_SHEET'] &&
+      return data.section in ['PAST_MCQ', 'PAST_PAPER', 'SYLLABUS', 'PDF_BOOK', 'ETHICS_BOOK', 'EBOOK', 'DATE_SHEET'] &&
         data.className in ['9th', '10th', '11th', '12th'] &&
         data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
         data.examYear is string && data.examYear.size() >= 1 && data.examYear.size() <= 20 &&
