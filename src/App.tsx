@@ -44,21 +44,14 @@ export default function App() {
   const [adminPassword, setAdminPassword] = useState('');
   const [adminError, setAdminError] = useState('');
   const [adminBusy, setAdminBusy] = useState(false);
-  const [mcqClass, setMcqClass] = useState('9th');
-  const [mcqSubject, setMcqSubject] = useState('');
-  const [mcqChapter, setMcqChapter] = useState('');
   const [studentSubject, setStudentSubject] = useState('');
-  const [studentChapter, setStudentChapter] = useState('');
-  const [materialSection, setMaterialSection] = useState('ETHICS_BOOK');
+  const [studentYear, setStudentYear] = useState('');
+  const [materialSection, setMaterialSection] = useState('PAST_MCQ');
   const [materialClass, setMaterialClass] = useState('9th');
   const [materialTitle, setMaterialTitle] = useState('');
   const [materialSubject, setMaterialSubject] = useState('');
+  const [materialYear, setMaterialYear] = useState('');
   const [materialUrl, setMaterialUrl] = useState('');
-  const [mcqYear, setMcqYear] = useState('');
-  const [mcqQuestion, setMcqQuestion] = useState('');
-  const [mcqOptions, setMcqOptions] = useState(['', '', '', '']);
-  const [correctIndex, setCorrectIndex] = useState('0');
-  const [mcqExplanation, setMcqExplanation] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => onAuthStateChanged(auth, user => setAdminUser(user)), []);
@@ -67,7 +60,7 @@ export default function App() {
   const chooseService = (title: string) => {
     setSelected('');
     setStudentSubject('');
-    setStudentChapter('');
+    setStudentYear('');
     setRecords([]);
     setLoadError('');
     if (officialLinks[title]) {
@@ -89,30 +82,24 @@ export default function App() {
       setLoadError('');
       return;
     }
-    const isMcqPage = page === 'MCQs';
     const sectionByPage: Record<string, string> = {
-      'Past Papers': 'PAST_PAPER',
-      Syllabus: 'SYLLABUS',
-      'PDF Books': 'PDF_BOOK',
-      'Ethics Books': 'ETHICS_BOOK',
-      'E-Books Library': 'EBOOK'
+      MCQs: 'PAST_MCQ', 'Past Papers': 'PAST_PAPER', Syllabus: 'SYLLABUS',
+      'PDF Books': 'PDF_BOOK', 'Ethics Books': 'ETHICS_BOOK', 'E-Books Library': 'EBOOK'
     };
     const section = sectionByPage[page];
-    if (!isMcqPage && !section) return;
+    if (!section) return;
 
     let active = true;
     setLoading(true);
     setLoadError('');
-    const collectionName = isMcqPage ? 'past_mcqs' : 'study_materials';
-
-    getDocs(query(collection(db, collectionName), where('published', '==', true)))
+    getDocs(query(collection(db, 'study_materials'), where('published', '==', true)))
       .then(snapshot => {
         if (!active) return;
         const allRecords = snapshot.docs.map(item => ({ id: item.id, ...item.data() })) as CloudRecord[];
         const wantedClass = classCode(selected);
-        setRecords(allRecords.filter(item =>
-          item.className === wantedClass && (isMcqPage || item.section === section)
-        ));
+        setRecords(allRecords.filter(item => item.className === wantedClass && item.section === section));
+        setStudentSubject('');
+        setStudentYear('');
       })
       .catch(error => {
         console.error('Firestore read failed:', error);
@@ -138,67 +125,23 @@ export default function App() {
     }
   };
 
-  const handleAddMcq = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setSaveMessage('');
-    setAdminError('');
-    const cleanOptions = mcqOptions.map(option => option.trim());
-    if (!adminUser) {
-      setAdminError('Pehle Admin Login karein.');
-      return;
-    }
-    if (!mcqSubject.trim() || !mcqChapter.trim() || mcqQuestion.trim().length < 5 || cleanOptions.some(option => !option)) {
-      setAdminError('Subject, chapter, question aur tamam 4 options fill karein.');
-      return;
-    }
-    setAdminBusy(true);
-    try {
-      await addDoc(collection(db, 'past_mcqs'), {
-        className: mcqClass,
-        subject: mcqSubject.trim(),
-        chapter: mcqChapter.trim(),
-        ...(mcqYear.trim() ? { examYear: mcqYear.trim() } : {}),
-        question: mcqQuestion.trim(),
-        options: cleanOptions,
-        correctAnswer: cleanOptions[Number(correctIndex)],
-        ...(mcqExplanation.trim() ? { explanation: mcqExplanation.trim() } : {}),
-        published: true,
-        uploadedByUid: adminUser.uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      setSaveMessage('MCQ cloud mein save aur publish ho gaya!');
-      setMcqSubject('');
-      setMcqChapter('');
-      setMcqYear('');
-      setMcqQuestion('');
-      setMcqOptions(['', '', '', '']);
-      setCorrectIndex('0');
-      setMcqExplanation('');
-    } catch (error: any) {
-      setAdminError(error?.message || 'MCQ save nahi hua. Firestore rules check karein.');
-    } finally {
-      setAdminBusy(false);
-    }
-  };
-
   const handleAddMaterial = async (event: React.FormEvent) => {
     event.preventDefault();
     setAdminError(''); setSaveMessage('');
     if (!adminUser) { setAdminError('Pehle Admin Login karein.'); return; }
-    if (!materialTitle.trim() || !materialUrl.trim()) { setAdminError('Book title aur PDF URL lazmi fill karein.'); return; }
+    if (!materialTitle.trim() || !materialSubject.trim() || !materialUrl.trim()) { setAdminError('Title, subject aur Google Drive PDF link lazmi fill karein.'); return; }
     setAdminBusy(true);
     try {
       await addDoc(collection(db, 'study_materials'), {
         section: materialSection, className: materialClass, title: materialTitle.trim(),
-        subject: materialSubject.trim() || (materialSection === 'ETHICS_BOOK' ? 'Ethics' : ''),
+        subject: materialSubject.trim(), ...(materialYear.trim() ? { examYear: materialYear.trim() } : {}),
         pdfUrl: materialUrl.trim(), published: true, uploadedByUid: adminUser.uid,
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
       setSaveMessage('Book ka link cloud mein save aur publish ho gaya!');
-      setMaterialTitle(''); setMaterialSubject(''); setMaterialUrl('');
+      setMaterialTitle(''); setMaterialSubject(''); setMaterialYear(''); setMaterialUrl('');
     } catch (error: any) {
-      setAdminError(error?.message || 'Book save nahi hui. Firestore rules check karein.');
+      setAdminError(error?.message || 'PDF link save nahi hua. Firestore rules check karein.');
     } finally { setAdminBusy(false); }
   };
 
@@ -231,7 +174,7 @@ export default function App() {
           <h1>BISE MARDAN</h1>
           <h2>Welcome to BISE Mardan</h2>
           <p>Your Complete Student Companion</p>
-          <p className="intro-description">Access examination resources, past papers, syllabus, MCQs and educational services in one place.</p>
+          <p className="intro-description">Access past papers, MCQ paper PDFs, syllabus and subject-wise educational resources in one place.</p>
           <button className="get-started" onClick={() => setStarted(true)}>Get Started <span>→</span></button>
           <small>Powered by Bakhtawar Khan</small>
         </div>
@@ -281,37 +224,25 @@ export default function App() {
             ) : (
               <>
                 <p>Logged in: {adminUser.email}</p>
-                <form onSubmit={handleAddMcq} style={{ display: 'grid', gap: 12 }}>
-                  <h3 style={{ color: '#08783f' }}>➕ Add Past MCQ</h3>
-                  <select value={mcqClass} onChange={e => setMcqClass(e.target.value)} style={fieldStyle}>
-                    <option value="9th">9th Class</option><option value="10th">10th Class</option><option value="11th">11th Class</option><option value="12th">12th Class</option>
-                  </select>
-                  <input value={mcqSubject} onChange={e => setMcqSubject(e.target.value)} placeholder="Subject (e.g. Biology)" required style={fieldStyle} />
-                  <input value={mcqChapter} onChange={e => setMcqChapter(e.target.value)} placeholder="Chapter (e.g. Chapter 1 - Introduction)" required style={fieldStyle} />
-                  <input value={mcqYear} onChange={e => setMcqYear(e.target.value)} placeholder="Exam year (optional, e.g. 2025)" style={fieldStyle} />
-                  <textarea value={mcqQuestion} onChange={e => setMcqQuestion(e.target.value)} placeholder="Write MCQ question" required rows={3} style={fieldStyle} />
-                  {mcqOptions.map((option, index) => (
-                    <input key={index} value={option} onChange={e => setMcqOptions(old => old.map((item, i) => i === index ? e.target.value : item))} placeholder={'Option ' + String.fromCharCode(65 + index)} required style={fieldStyle} />
-                  ))}
-                  <label style={{ fontWeight: 700, color: '#175936' }}>Correct answer</label>
-                  <select value={correctIndex} onChange={e => setCorrectIndex(e.target.value)} style={fieldStyle}>
-                    {mcqOptions.map((option, index) => <option value={String(index)} key={index}>{String.fromCharCode(65 + index)} — {option || 'Option ' + String.fromCharCode(65 + index)}</option>)}
-                  </select>
-                  <textarea value={mcqExplanation} onChange={e => setMcqExplanation(e.target.value)} placeholder="Explanation (optional)" rows={2} style={fieldStyle} />
-                  <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish MCQ'}</button>
-                </form>
-                <form onSubmit={handleAddMaterial} style={{ display: 'grid', gap: 12, marginTop: 26, borderTop: '1px solid #d7e8dc', paddingTop: 20 }}>
-                  <h3 style={{ color: '#08783f' }}>📚 Add Study / Ethics Book</h3>
+                <form onSubmit={handleAddMaterial} style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+                  <h3 style={{ color: '#08783f' }}>📄 Upload / Add PDF Link</h3>
+                  <p>Google Drive mein PDF upload karein aur General Access “Anyone with the link” Viewer set karke link yahan paste karein.</p>
                   <select value={materialSection} onChange={e => setMaterialSection(e.target.value)} style={fieldStyle}>
-                    <option value="ETHICS_BOOK">Ethics Book</option><option value="PDF_BOOK">PDF Book</option><option value="EBOOK">E-Book</option><option value="PAST_PAPER">Past Paper</option><option value="SYLLABUS">Syllabus</option>
+                    <option value="PAST_MCQ">Past MCQs (Previous 5 Years PDF)</option>
+                    <option value="PAST_PAPER">Past Papers (Previous 5 Years)</option>
+                    <option value="SYLLABUS">Syllabus</option>
+                    <option value="PDF_BOOK">PDF Books</option>
+                    <option value="ETHICS_BOOK">Ethics Books</option>
+                    <option value="EBOOK">E-Books Library</option>
                   </select>
                   <select value={materialClass} onChange={e => setMaterialClass(e.target.value)} style={fieldStyle}>
                     <option value="9th">9th Class</option><option value="10th">10th Class</option><option value="11th">11th Class</option><option value="12th">12th Class</option>
                   </select>
-                  <input value={materialTitle} onChange={e => setMaterialTitle(e.target.value)} placeholder="Book / file title" required style={fieldStyle} />
-                  <input value={materialSubject} onChange={e => setMaterialSubject(e.target.value)} placeholder="Subject (e.g. Ethics)" style={fieldStyle} />
-                  <input value={materialUrl} onChange={e => setMaterialUrl(e.target.value)} placeholder="PDF link (https://...)" type="url" required style={fieldStyle} />
-                  <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish Book'}</button>
+                  <input value={materialSubject} onChange={e => setMaterialSubject(e.target.value)} placeholder="Subject (e.g. Biology, Physics, English)" required style={fieldStyle} />
+                  <input value={materialYear} onChange={e => setMaterialYear(e.target.value)} placeholder="Year (e.g. 2022, 2023) — optional" style={fieldStyle} />
+                  <input value={materialTitle} onChange={e => setMaterialTitle(e.target.value)} placeholder="PDF / Paper title" required style={fieldStyle} />
+                  <input value={materialUrl} onChange={e => setMaterialUrl(e.target.value)} placeholder="Google Drive share link (https://...)" type="url" required style={fieldStyle} />
+                  <button className="get-started" type="submit" disabled={adminBusy} style={{ margin: 0, background: '#08783f', color: '#fff' }}>{adminBusy ? 'Saving...' : 'Save & Publish PDF'}</button>
                 </form>
                 {saveMessage && <p className="notice">{saveMessage}</p>}
                 <button onClick={() => signOut(auth)} className="primary-btn" style={{ marginTop: 16 }}>Logout</button>
@@ -334,38 +265,21 @@ export default function App() {
         {['Past Papers', 'Syllabus', 'PDF Books', 'Ethics Books', 'E-Books Library', 'MCQs'].includes(page) && (
           <section className="panel">
             <h2>{page === 'MCQs' ? '📝 Past MCQs' : page === 'Past Papers' ? '📚 Past Papers' : page === 'Syllabus' ? '📖 Class-wise Syllabus' : page === 'PDF Books' ? '📕 PDF Books' : page === 'Ethics Books' ? '📗 Ethics Books' : '🌐 E-Books Library'}</h2>
-            <p>{page === 'MCQs' ? 'Select class, subject and chapter to practise previous board MCQs.' : 'Select your class to view available study material.'}</p>
+            <p>Select class and subject to view or download PDF files. Past MCQs are previous board-paper MCQ PDFs, not online tests.</p>
             {renderClassOptions()}
             {selected && (
               <div className="cloud-results">
                 <h3>{selected}</h3>
                 {renderCloudStatus()}
-                {page === 'MCQs' && (() => {
-                  const subjects = Array.from(new Set(records.map(item => item.subject || 'General')));
-                  const subjectRecords = studentSubject ? records.filter(item => (item.subject || 'General') === studentSubject) : [];
-                  const chapters = Array.from(new Set(subjectRecords.map(item => item.chapter || 'General')));
-                  const chapterRecords = studentChapter ? subjectRecords.filter(item => (item.chapter || 'General') === studentChapter) : [];
-                  return <div style={{ display: 'grid', gap: 12 }}>
-                    <select value={studentSubject} onChange={e => { setStudentSubject(e.target.value); setStudentChapter(''); }} style={fieldStyle}>
-                      <option value="">Select Subject</option>{subjects.map(subject => <option key={subject} value={subject}>{subject}</option>)}
-                    </select>
-                    {studentSubject && <select value={studentChapter} onChange={e => setStudentChapter(e.target.value)} style={fieldStyle}>
-                      <option value="">Select Chapter</option>{chapters.map(chapter => <option key={chapter} value={chapter}>{chapter}</option>)}
-                    </select>}
-                    {studentChapter && chapterRecords.map((item, index) => (
-                  <article className="notice" key={item.id}>
-                    <strong>{index + 1}. {item.subject || 'General'} {item.examYear ? '• ' + item.examYear : ''}</strong>
-                    <p>{item.question}</p>
-                    {Array.isArray(item.options) && item.options.map((option: string, i: number) => (
-                      <p key={i}>{String.fromCharCode(65 + i)}. {option}</p>
-                    ))}
-                    <p><strong>Correct Answer: {item.correctAnswer || 'Not provided'}</strong></p>
-                    {item.explanation && <p>Explanation: {item.explanation}</p>}
-                  </article>
-                ))}
-                  </div>;
-                })()}
-                {page !== 'MCQs' && records.map(item => (
+                {records.length > 0 && <div style={{ display: 'grid', gap: 10 }}>
+                  <select value={studentSubject} onChange={e => setStudentSubject(e.target.value)} style={fieldStyle}>
+                    <option value="">All Subjects</option>{Array.from(new Set(records.map(item => item.subject).filter(Boolean))).sort().map(subject => <option key={subject} value={subject}>{subject}</option>)}
+                  </select>
+                  <select value={studentYear} onChange={e => setStudentYear(e.target.value)} style={fieldStyle}>
+                    <option value="">All Years</option>{Array.from(new Set(records.map(item => String(item.examYear || '')).filter(Boolean))).sort().reverse().map(year => <option key={year} value={year}>{year}</option>)}
+                  </select>
+                </div>}
+                {records.filter(item => (!studentSubject || item.subject === studentSubject) && (!studentYear || String(item.examYear || '') === studentYear)).map(item => (
                   <article className="notice" key={item.id}>
                     <strong>{item.title || item.fileName}</strong>
                     <p>{item.subject || ''} {item.examYear ? '• ' + item.examYear : ''}</p>
@@ -394,7 +308,7 @@ export default function App() {
           { icon: 'ℹ️', name: 'Introduction' }
         ].map(item => (
           <button key={item.name} className={page === item.name ? 'active' : ''} onClick={() => {
-            setPage(item.name); setSelected(''); setRecords([]); setLoadError('');
+            setPage(item.name); setSelected(''); setStudentSubject(''); setStudentYear(''); setRecords([]); setLoadError('');
           }}>
             <span>{item.icon}</span><small>{item.name === 'Past Papers' ? 'Papers' : item.name}</small>
           </button>
