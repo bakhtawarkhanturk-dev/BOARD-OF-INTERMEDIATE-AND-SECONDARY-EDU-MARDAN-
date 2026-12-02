@@ -282,10 +282,12 @@ export default function App() {
                   </select>
                 </div>}
                 {records.filter(item => (!studentSubject || item.subject === studentSubject) && (!studentYear || String(item.examYear || '') === studentYear)).map(item => (
-                  <article className="notice" key={item.id}>
-                    <strong>{item.title || item.fileName}</strong>
-                    <p>{item.subject || ''} {item.examYear ? '• ' + item.examYear : ''}</p>
-                    {item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer">Open / Download PDF ↗</a>}
+                  <article key={item.id} style={{ background: 'linear-gradient(135deg, #ffffff, #effbf3)', border: '1px solid #cfe9d7', borderRadius: 15, padding: 16, boxShadow: '0 5px 14px rgba(8,120,63,.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ display: 'block', color: '#145b35', fontSize: 15, marginBottom: 5 }}>{item.title || item.fileName || 'Study Material'}</strong>
+                      <span style={{ color: '#64796c', fontSize: 12 }}>{item.subject || ''}{item.examYear ? ' • ' + item.examYear : ''}</span>
+                    </div>
+                    {item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" style={{ flexShrink: 0, display: 'inline-block', background: '#08783f', color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 12, padding: '10px 14px', borderRadius: 22 }}>View PDF ↗</a>}
                   </article>
                 ))}
               </div>
