@@ -26,6 +26,13 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
+      - name: Prepare Official BISE Mardan App Icon
+        run: |
+          npm install --no-save @capacitor/assets
+          mkdir -p assets
+          cp public/logo.png assets/icon.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
+
       - name: Build React Application
         run: npm run build
 
